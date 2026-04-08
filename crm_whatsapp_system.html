@@ -1,0 +1,935 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --g: #16a34a; --g2: #22c55e; --g3: #dcfce7; --g4: #f0fdf4;
+    --bk: #0f172a; --bk2: #1e293b; --bk3: #334155;
+    --gr: #64748b; --gr2: #94a3b8; --gr3: #cbd5e1; --gr4: #f1f5f9; --gr5: #f8fafc;
+    --wh: #ffffff;
+    --rd: #ef4444; --yl: #f59e0b; --bl: #3b82f6;
+    --r: 10px; --r2: 14px; --r3: 18px;
+    --sh: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+    --sh2: 0 4px 12px rgba(0,0,0,.1);
+    font-family: 'Inter', sans-serif;
+  }
+  body { font-family: 'Inter', sans-serif; background: var(--gr5); color: var(--bk); }
+  .app { display: flex; height: 100vh; min-height: 600px; background: var(--gr5); }
+  .sidebar { width: 220px; background: var(--bk); display: flex; flex-direction: column; padding: 0; flex-shrink: 0; }
+  .logo { padding: 22px 20px 18px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .logo-name { font-size: 18px; font-weight: 600; color: var(--wh); letter-spacing: -.3px; }
+  .logo-sub { font-size: 11px; color: var(--gr2); margin-top: 2px; }
+  .logo-dot { display: inline-block; width: 8px; height: 8px; background: var(--g2); border-radius: 50%; margin-right: 6px; }
+  nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 20px; cursor: pointer; border-radius: 0; transition: all .15s; color: var(--gr2); font-size: 13px; font-weight: 400; border-left: 3px solid transparent; }
+  .nav-item:hover { background: rgba(255,255,255,.05); color: var(--wh); }
+  .nav-item.active { background: rgba(22,163,74,.12); color: var(--g2); border-left: 3px solid var(--g2); }
+  .nav-icon { width: 16px; height: 16px; opacity: .8; flex-shrink: 0; }
+  .nav-badge { margin-left: auto; background: var(--g); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 10px; font-weight: 500; }
+  .nav-badge.red { background: var(--rd); }
+  .sidebar-footer { padding: 14px 20px; border-top: 1px solid rgba(255,255,255,.08); }
+  .user-mini { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--g); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #fff; flex-shrink: 0; }
+  .user-name { font-size: 12px; font-weight: 500; color: var(--wh); }
+  .user-role { font-size: 11px; color: var(--gr2); }
+  .main { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+  .topbar { background: var(--wh); border-bottom: 1px solid var(--gr3); padding: 14px 24px; display: flex; align-items: center; gap: 16px; }
+  .topbar-title { font-size: 16px; font-weight: 600; color: var(--bk); }
+  .topbar-sub { font-size: 13px; color: var(--gr); }
+  .topbar-actions { margin-left: auto; display: flex; gap: 8px; }
+  .btn { padding: 7px 14px; border-radius: var(--r); border: 1px solid var(--gr3); background: var(--wh); color: var(--bk2); font-size: 13px; font-weight: 500; cursor: pointer; transition: all .15s; font-family: 'Inter', sans-serif; }
+  .btn:hover { background: var(--gr4); }
+  .btn-green { background: var(--g); color: #fff; border-color: var(--g); }
+  .btn-green:hover { background: #15803d; }
+  .content { flex: 1; overflow-y: auto; padding: 24px; }
+
+  /* VIEWS */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* DASHBOARD */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .kpi-card { background: var(--wh); border-radius: var(--r2); padding: 18px 20px; border: 1px solid var(--gr3); box-shadow: var(--sh); }
+  .kpi-label { font-size: 11px; color: var(--gr); font-weight: 500; text-transform: uppercase; letter-spacing: .5px; }
+  .kpi-value { font-size: 28px; font-weight: 600; color: var(--bk); margin: 6px 0 4px; letter-spacing: -.5px; }
+  .kpi-delta { font-size: 12px; }
+  .kpi-delta.up { color: var(--g); }
+  .kpi-delta.down { color: var(--rd); }
+  .kpi-delta.warn { color: var(--yl); }
+  .kpi-card.accent { background: var(--g); border-color: var(--g); }
+  .kpi-card.accent .kpi-label { color: rgba(255,255,255,.7); }
+  .kpi-card.accent .kpi-value { color: #fff; }
+  .kpi-card.accent .kpi-delta { color: rgba(255,255,255,.85); }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .section-title { font-size: 15px; font-weight: 600; color: var(--bk); }
+  .section-link { font-size: 12px; color: var(--g); cursor: pointer; font-weight: 500; }
+  .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+  .card { background: var(--wh); border-radius: var(--r2); border: 1px solid var(--gr3); box-shadow: var(--sh); overflow: hidden; }
+  .card-header { padding: 16px 20px; border-bottom: 1px solid var(--gr4); }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--bk); }
+  .card-body { padding: 16px 20px; }
+  .activity-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--gr4); }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .activity-text { font-size: 13px; color: var(--bk2); line-height: 1.4; }
+  .activity-time { font-size: 11px; color: var(--gr2); margin-top: 2px; }
+  .funnel-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .funnel-label { font-size: 12px; color: var(--bk2); width: 110px; flex-shrink: 0; }
+  .funnel-track { flex: 1; height: 8px; background: var(--gr4); border-radius: 4px; overflow: hidden; }
+  .funnel-fill { height: 100%; border-radius: 4px; background: var(--g2); }
+  .funnel-count { font-size: 12px; color: var(--gr); width: 24px; text-align: right; }
+  .alerts-list { display: flex; flex-direction: column; gap: 8px; }
+  .alert-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--r); background: var(--gr4); }
+  .alert-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .alert-text { font-size: 12px; color: var(--bk2); }
+  .alert-item.red { background: #fef2f2; }
+  .alert-item.yellow { background: #fffbeb; }
+  .alert-item.green { background: var(--g4); }
+
+  /* CONVERSATIONS */
+  .conv-layout { display: flex; height: calc(100vh - 105px); background: var(--wh); border-radius: var(--r2); border: 1px solid var(--gr3); overflow: hidden; box-shadow: var(--sh); }
+  .conv-sidebar { width: 300px; flex-shrink: 0; border-right: 1px solid var(--gr3); display: flex; flex-direction: column; }
+  .conv-search { padding: 12px 14px; border-bottom: 1px solid var(--gr3); }
+  .conv-search input { width: 100%; padding: 7px 12px; border-radius: var(--r); border: 1px solid var(--gr3); font-size: 13px; background: var(--gr4); color: var(--bk); font-family: 'Inter', sans-serif; }
+  .conv-search input:focus { outline: none; border-color: var(--g); }
+  .conv-list { flex: 1; overflow-y: auto; }
+  .conv-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--gr4); cursor: pointer; transition: background .1s; }
+  .conv-item:hover { background: var(--gr5); }
+  .conv-item.active { background: var(--g4); }
+  .conv-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: #fff; flex-shrink: 0; }
+  .conv-info { flex: 1; min-width: 0; }
+  .conv-name { font-size: 13px; font-weight: 600; color: var(--bk); }
+  .conv-company { font-size: 11px; color: var(--gr); }
+  .conv-preview { font-size: 12px; color: var(--gr2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .conv-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+  .conv-time { font-size: 11px; color: var(--gr2); }
+  .conv-badge { background: var(--g); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 10px; font-weight: 500; }
+  .conv-status { font-size: 10px; padding: 2px 6px; border-radius: 6px; font-weight: 500; }
+  .s-new { background: #dbeafe; color: #1d4ed8; }
+  .s-proposal { background: #fef9c3; color: #92400e; }
+  .s-hot { background: #fee2e2; color: #991b1b; }
+  .s-closed { background: var(--g3); color: #166534; }
+  .conv-main { flex: 1; display: flex; flex-direction: column; }
+  .conv-topbar { padding: 14px 18px; border-bottom: 1px solid var(--gr3); display: flex; align-items: center; gap: 12px; }
+  .conv-topbar-info { flex: 1; }
+  .conv-topbar-name { font-size: 15px; font-weight: 600; color: var(--bk); }
+  .conv-topbar-sub { font-size: 12px; color: var(--gr); }
+  .conv-actions { display: flex; gap: 6px; }
+  .icon-btn { width: 32px; height: 32px; border-radius: var(--r); border: 1px solid var(--gr3); background: var(--wh); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: all .15s; }
+  .icon-btn:hover { background: var(--gr4); }
+  .no-resp { font-size: 11px; color: var(--rd); font-weight: 500; background: #fef2f2; padding: 2px 8px; border-radius: 8px; }
+  .messages { flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; background: var(--gr5); }
+  .msg { max-width: 70%; display: flex; flex-direction: column; gap: 3px; }
+  .msg.recv { align-self: flex-start; }
+  .msg.sent { align-self: flex-end; }
+  .msg-bubble { padding: 9px 13px; border-radius: 14px; font-size: 13px; line-height: 1.5; }
+  .msg.recv .msg-bubble { background: var(--wh); border: 1px solid var(--gr3); border-bottom-left-radius: 4px; color: var(--bk); }
+  .msg.sent .msg-bubble { background: var(--g); color: #fff; border-bottom-right-radius: 4px; }
+  .msg-time { font-size: 10px; color: var(--gr2); }
+  .msg.sent .msg-time { text-align: right; }
+  .msg-input-area { padding: 12px 18px; border-top: 1px solid var(--gr3); background: var(--wh); display: flex; flex-direction: column; gap: 8px; }
+  .quick-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .quick-btn { font-size: 11px; padding: 4px 10px; border-radius: 14px; border: 1px solid var(--gr3); background: var(--wh); cursor: pointer; color: var(--gr); font-family: 'Inter', sans-serif; transition: all .15s; }
+  .quick-btn:hover { border-color: var(--g); color: var(--g); }
+  .msg-row { display: flex; gap: 8px; }
+  .msg-input { flex: 1; padding: 9px 12px; border-radius: var(--r2); border: 1px solid var(--gr3); font-size: 13px; font-family: 'Inter', sans-serif; color: var(--bk); resize: none; }
+  .msg-input:focus { outline: none; border-color: var(--g); }
+  .send-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--g); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .15s; flex-shrink: 0; }
+  .send-btn:hover { background: #15803d; transform: scale(1.05); }
+
+  /* CRM KANBAN */
+  .kanban { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; height: calc(100vh - 145px); }
+  .kanban-col { min-width: 220px; width: 220px; flex-shrink: 0; display: flex; flex-direction: column; }
+  .col-header { background: var(--bk2); color: var(--wh); padding: 10px 14px; border-radius: var(--r) var(--r) 0 0; display: flex; align-items: center; justify-content: space-between; }
+  .col-name { font-size: 12px; font-weight: 600; }
+  .col-count { background: rgba(255,255,255,.2); color: #fff; font-size: 10px; padding: 1px 7px; border-radius: 8px; }
+  .col-body { flex: 1; background: var(--gr4); border-radius: 0 0 var(--r) var(--r); padding: 10px 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .lead-card { background: var(--wh); border-radius: var(--r); border: 1px solid var(--gr3); padding: 12px; cursor: pointer; transition: all .15s; box-shadow: var(--sh); }
+  .lead-card:hover { border-color: var(--g); box-shadow: var(--sh2); transform: translateY(-1px); }
+  .lead-card-name { font-size: 13px; font-weight: 600; color: var(--bk); }
+  .lead-card-company { font-size: 11px; color: var(--gr); }
+  .lead-card-tags { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+  .tag { font-size: 10px; padding: 2px 7px; border-radius: 8px; font-weight: 500; }
+  .tag-nicho { background: #ede9fe; color: #5b21b6; }
+  .tag-city { background: #e0f2fe; color: #0369a1; }
+  .lead-card-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .lead-value { font-size: 12px; font-weight: 600; color: var(--g); }
+  .no-resp-tag { font-size: 10px; padding: 2px 7px; border-radius: 8px; font-weight: 500; }
+  .nr-1 { background: var(--g3); color: #166534; }
+  .nr-3 { background: #fef9c3; color: #92400e; }
+  .nr-7 { background: #ffedd5; color: #9a3412; }
+  .nr-14 { background: #fee2e2; color: #991b1b; }
+  .lead-card-phone { font-size: 11px; color: var(--gr2); margin-top: 4px; }
+
+  /* FOLLOW-UP */
+  .followup-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+  .fu-col { background: var(--wh); border-radius: var(--r2); border: 1px solid var(--gr3); overflow: hidden; box-shadow: var(--sh); }
+  .fu-col-header { padding: 12px 16px; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
+  .fu-col-header.today { background: #f0fdf4; color: #166534; border-bottom: 2px solid var(--g2); }
+  .fu-col-header.late { background: #fef2f2; color: #991b1b; border-bottom: 2px solid var(--rd); }
+  .fu-col-header.upcoming { background: #eff6ff; color: #1d4ed8; border-bottom: 2px solid var(--bl); }
+  .fu-item { padding: 12px 16px; border-bottom: 1px solid var(--gr4); }
+  .fu-item:last-child { border-bottom: none; }
+  .fu-name { font-size: 13px; font-weight: 600; color: var(--bk); }
+  .fu-desc { font-size: 12px; color: var(--gr); margin-top: 2px; }
+  .fu-time { font-size: 11px; color: var(--gr2); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+  .fu-priority { font-size: 10px; padding: 2px 7px; border-radius: 8px; font-weight: 500; margin-left: auto; }
+  .p-alta { background: #fee2e2; color: #991b1b; }
+  .p-media { background: #fef9c3; color: #92400e; }
+  .p-baixa { background: var(--g3); color: #166534; }
+
+  /* CLIENTS */
+  .clients-table { background: var(--wh); border-radius: var(--r2); border: 1px solid var(--gr3); box-shadow: var(--sh); overflow: hidden; }
+  .clients-table table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .clients-table th { padding: 11px 16px; text-align: left; font-weight: 600; color: var(--gr); font-size: 11px; text-transform: uppercase; letter-spacing: .4px; background: var(--gr4); border-bottom: 1px solid var(--gr3); }
+  .clients-table td { padding: 12px 16px; border-bottom: 1px solid var(--gr4); color: var(--bk2); vertical-align: middle; }
+  .clients-table tr:last-child td { border-bottom: none; }
+  .clients-table tr:hover td { background: var(--gr5); }
+  .client-name-cell { font-weight: 600; color: var(--bk); }
+  .stage-badge { font-size: 11px; padding: 3px 9px; border-radius: 8px; font-weight: 500; }
+  .st-dev { background: #ede9fe; color: #5b21b6; }
+  .st-delivered { background: var(--g3); color: #166534; }
+  .st-active { background: #dbeafe; color: #1d4ed8; }
+  .st-waiting { background: #fef9c3; color: #92400e; }
+  .st-support { background: #ffedd5; color: #9a3412; }
+  .mensal { font-size: 12px; font-weight: 600; color: var(--g); }
+  .domain-alert { font-size: 10px; padding: 2px 7px; border-radius: 6px; font-weight: 500; background: #fef9c3; color: #92400e; }
+
+  /* POSVENEDA */
+  .posvenda-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .pv-card { background: var(--wh); border-radius: var(--r2); border: 1px solid var(--gr3); box-shadow: var(--sh); overflow: hidden; }
+  .pv-header { padding: 14px 18px; border-bottom: 1px solid var(--gr4); display: flex; align-items: center; justify-content: space-between; }
+  .pv-name { font-size: 14px; font-weight: 600; color: var(--bk); }
+  .pv-company { font-size: 12px; color: var(--gr); }
+  .pv-body { padding: 14px 18px; }
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+  .check-item { display: flex; align-items: center; gap: 10px; }
+  .check-icon { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
+  .check-icon.done { background: var(--g3); color: var(--g); }
+  .check-icon.pending { background: var(--gr4); color: var(--gr2); border: 1.5px dashed var(--gr3); }
+  .check-icon.warn { background: #fef9c3; color: #92400e; }
+  .check-label { font-size: 12px; color: var(--bk2); }
+  .check-label.done { text-decoration: line-through; color: var(--gr2); }
+  .pv-footer { padding: 10px 18px; background: var(--gr5); border-top: 1px solid var(--gr4); display: flex; align-items: center; justify-content: space-between; }
+  .pv-value { font-size: 13px; font-weight: 600; color: var(--g); }
+  .pv-date { font-size: 11px; color: var(--gr2); }
+  .progress-bar { height: 6px; background: var(--gr4); border-radius: 3px; overflow: hidden; margin: 10px 0; }
+  .progress-fill { height: 100%; border-radius: 3px; background: var(--g2); }
+
+  /* READY MESSAGES */
+  .msg-template-grid { display: grid; grid-template-columns: 200px 1fr; gap: 0; background: var(--wh); border-radius: var(--r2); border: 1px solid var(--gr3); height: calc(100vh - 145px); overflow: hidden; box-shadow: var(--sh); }
+  .msg-cats { border-right: 1px solid var(--gr3); overflow-y: auto; padding: 8px; }
+  .msg-cat-item { padding: 9px 12px; border-radius: var(--r); cursor: pointer; font-size: 13px; color: var(--bk2); transition: background .1s; }
+  .msg-cat-item:hover { background: var(--gr4); }
+  .msg-cat-item.active { background: var(--g4); color: var(--g); font-weight: 500; border-left: 3px solid var(--g); }
+  .msg-list { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .msg-tpl { background: var(--gr5); border: 1px solid var(--gr3); border-radius: var(--r2); padding: 14px 16px; cursor: pointer; transition: all .15s; }
+  .msg-tpl:hover { border-color: var(--g); background: var(--g4); }
+  .msg-tpl-title { font-size: 13px; font-weight: 600; color: var(--bk); display: flex; align-items: center; gap: 8px; }
+  .star { color: var(--yl); font-size: 12px; }
+  .msg-tpl-text { font-size: 12px; color: var(--gr); margin-top: 6px; line-height: 1.5; }
+  .msg-tpl-actions { display: flex; gap: 6px; margin-top: 10px; }
+  .tpl-btn { font-size: 11px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--gr3); background: var(--wh); cursor: pointer; color: var(--gr); font-family: 'Inter', sans-serif; }
+  .tpl-btn.use { background: var(--g); color: #fff; border-color: var(--g); }
+  .tpl-btn.use:hover { background: #15803d; }
+  .vars { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+  .var-chip { font-size: 10px; padding: 2px 7px; border-radius: 6px; background: #ede9fe; color: #5b21b6; font-weight: 500; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--bk); color: #fff; padding: 12px 18px; border-radius: var(--r2); font-size: 13px; font-weight: 500; box-shadow: var(--sh2); z-index: 1000; display: none; align-items: center; gap: 8px; }
+  .toast.show { display: flex; }
+  .toast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--g2); flex-shrink: 0; }
+
+  /* LOGIN */
+  .login-view { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; background: var(--bk); padding: 24px; }
+  .login-view.active { display: flex; }
+  .login-box { background: var(--bk2); border: 1px solid rgba(255,255,255,.1); border-radius: var(--r3); padding: 40px; width: 100%; max-width: 380px; }
+  .login-logo { text-align: center; margin-bottom: 28px; }
+  .login-logo-dot { display: inline-block; width: 44px; height: 44px; background: var(--g); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: #fff; margin: 0 auto 10px; }
+  .login-title { font-size: 22px; font-weight: 700; color: var(--wh); text-align: center; }
+  .login-sub { font-size: 13px; color: var(--gr2); text-align: center; margin-top: 4px; }
+  .login-field { margin-bottom: 16px; }
+  .login-label { font-size: 12px; color: var(--gr2); font-weight: 500; display: block; margin-bottom: 6px; }
+  .login-input { width: 100%; padding: 10px 14px; border-radius: var(--r); border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.05); color: var(--wh); font-size: 14px; font-family: 'Inter', sans-serif; }
+  .login-input:focus { outline: none; border-color: var(--g); }
+  .login-btn { width: 100%; padding: 11px; border-radius: var(--r); background: var(--g); border: none; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; transition: background .15s; margin-top: 6px; }
+  .login-btn:hover { background: #15803d; }
+  .login-check { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; cursor: pointer; font-size: 12px; color: var(--gr2); }
+
+  @media (max-width: 768px) {
+    .sidebar { width: 56px; }
+    .nav-item span { display: none; }
+    .logo-name, .logo-sub, .user-name, .user-role { display: none; }
+    .nav-badge { display: none; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .dash-grid { grid-template-columns: 1fr; }
+    .followup-grid { grid-template-columns: 1fr; }
+    .posvenda-grid { grid-template-columns: 1fr; }
+    .conv-sidebar { width: 200px; }
+  }
+</style>
+
+<div id="login-screen" class="login-view active">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-dot">Z</div>
+      <div class="login-title">ZenCRM</div>
+      <div class="login-sub">CRM + WhatsApp para vendas digitais</div>
+    </div>
+    <div class="login-field">
+      <label class="login-label">E-mail</label>
+      <input class="login-input" type="email" value="admin@zencrm.com.br" placeholder="seu@email.com">
+    </div>
+    <div class="login-field">
+      <label class="login-label">Senha</label>
+      <input class="login-input" type="password" value="••••••••" placeholder="••••••••">
+    </div>
+    <label class="login-check"><input type="checkbox" checked> Lembrar acesso</label>
+    <button class="login-btn" onclick="enterApp()" style="margin-top:20px">Entrar no sistema</button>
+  </div>
+</div>
+
+<div id="main-app" class="app" style="display:none">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-name"><span class="logo-dot"></span>ZenCRM</div>
+      <div class="logo-sub">Vendas digitais</div>
+    </div>
+    <nav>
+      <div class="nav-item active" onclick="showView('dashboard')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor"/></svg>
+        <span>Dashboard</span>
+      </div>
+      <div class="nav-item" onclick="showView('conversas')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M2 3a1 1 0 011-1h10a1 1 0 011 1v7a1 1 0 01-1 1H9l-3 2v-2H3a1 1 0 01-1-1V3z" fill="currentColor"/></svg>
+        <span>Conversas</span>
+        <span class="nav-badge">5</span>
+      </div>
+      <div class="nav-item" onclick="showView('crm')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="4" width="4" height="10" rx="1" fill="currentColor"/><rect x="6" y="1" width="4" height="13" rx="1" fill="currentColor"/><rect x="11" y="6" width="4" height="8" rx="1" fill="currentColor"/></svg>
+        <span>CRM / Funil</span>
+      </div>
+      <div class="nav-item" onclick="showView('followup')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M5 2v3M11 2v3M2 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="10" r="1.5" fill="currentColor"/></svg>
+        <span>Follow-ups</span>
+        <span class="nav-badge red">3</span>
+      </div>
+      <div class="nav-item" onclick="showView('clientes')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M1 14c0-3 2.24-5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M11 10l1.5 1.5L15 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        <span>Clientes</span>
+      </div>
+      <div class="nav-item" onclick="showView('posvenda')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M3 8l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        <span>Pós-venda</span>
+      </div>
+      <div class="nav-item" onclick="showView('mensagens')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M1 3h14M1 7h10M1 11h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>Msg. Prontas</span>
+      </div>
+      <div class="nav-item" onclick="showView('relatorios')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M2 12l3-5 3 3 3-6 3 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        <span>Relatórios</span>
+      </div>
+      <div class="nav-item" onclick="showView('configuracoes')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M11.54 4.46l-1.41 1.41M4.46 11.54l-1.41 1.41" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>Configurações</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-mini">
+        <div class="avatar">R</div>
+        <div>
+          <div class="user-name">Rafael Costa</div>
+          <div class="user-role">Admin</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="page-title">Dashboard</div>
+        <div class="topbar-sub" id="page-sub">Visão geral comercial • Quarta, 08 Abr 2026</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" onclick="showToast('✓ Dados atualizados')">↻ Atualizar</button>
+        <button class="btn btn-green" onclick="showView('conversas')">+ Novo Lead</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div id="view-dashboard" class="view active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total de Leads</div>
+            <div class="kpi-value">47</div>
+            <div class="kpi-delta up">↑ +8 esta semana</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Em Negociação</div>
+            <div class="kpi-value">14</div>
+            <div class="kpi-delta warn">⚡ 3 sem resposta</div>
+          </div>
+          <div class="kpi-card accent">
+            <div class="kpi-label">Valor em Aberto</div>
+            <div class="kpi-value">R$ 24.800</div>
+            <div class="kpi-delta">Pipeline ativo</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Fechados (mês)</div>
+            <div class="kpi-value">6</div>
+            <div class="kpi-delta up">↑ R$ 8.400 fechados</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Taxa de Conversão</div>
+            <div class="kpi-value">28%</div>
+            <div class="kpi-delta up">↑ +4% vs mês ant.</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Follow-ups Hoje</div>
+            <div class="kpi-value">7</div>
+            <div class="kpi-delta down">⚠ 3 atrasados</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Clientes Ativos</div>
+            <div class="kpi-value">18</div>
+            <div class="kpi-delta up">↑ Mensalidade ativa</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Sem Resposta +7d</div>
+            <div class="kpi-value">5</div>
+            <div class="kpi-delta down">↓ Precisa ação</div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Funil de Leads</div></div>
+            <div class="card-body">
+              <div class="funnel-bar"><div class="funnel-label">Novos leads</div><div class="funnel-track"><div class="funnel-fill" style="width:100%"></div></div><div class="funnel-count">22</div></div>
+              <div class="funnel-bar"><div class="funnel-label">1º Contato</div><div class="funnel-track"><div class="funnel-fill" style="width:72%"></div></div><div class="funnel-count">16</div></div>
+              <div class="funnel-bar"><div class="funnel-label">Em conversa</div><div class="funnel-track"><div class="funnel-fill" style="width:50%"></div></div><div class="funnel-count">11</div></div>
+              <div class="funnel-bar"><div class="funnel-label">Proposta env.</div><div class="funnel-track"><div class="funnel-fill" style="width:36%"></div></div><div class="funnel-count">8</div></div>
+              <div class="funnel-bar"><div class="funnel-label">Negociando</div><div class="funnel-track"><div class="funnel-fill" style="width:27%"></div></div><div class="funnel-count">6</div></div>
+              <div class="funnel-bar"><div class="funnel-label">Fechado</div><div class="funnel-track"><div class="funnel-fill" style="width:14%" style="background:var(--g)"></div></div><div class="funnel-count">6</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Atividades Recentes</div></div>
+            <div class="card-body">
+              <div class="activity-item"><div class="activity-dot" style="background:var(--g)"></div><div><div class="activity-text">Lucas Almeida respondeu a proposta enviada</div><div class="activity-time">há 12 minutos</div></div></div>
+              <div class="activity-item"><div class="activity-dot" style="background:var(--bl)"></div><div><div class="activity-text">Novo lead: Fernanda Santos — Academia Flex</div><div class="activity-time">há 38 minutos</div></div></div>
+              <div class="activity-item"><div class="activity-dot" style="background:var(--yl)"></div><div><div class="activity-text">Follow-up pendente: Marcos Souza há 7 dias</div><div class="activity-time">há 1 hora</div></div></div>
+              <div class="activity-item"><div class="activity-dot" style="background:var(--g)"></div><div><div class="activity-text">Site entregue para Cliníca Bella Pele</div><div class="activity-time">hoje, 9:20</div></div></div>
+              <div class="activity-item"><div class="activity-dot" style="background:var(--rd)"></div><div><div class="activity-text">Domínio expira em 12 dias — Padaria Artesanal</div><div class="activity-time">alerta automático</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="section-header"><div class="section-title">Alertas Rápidos</div></div>
+        <div class="alerts-list">
+          <div class="alert-item red"><div class="alert-dot" style="background:var(--rd)"></div><div class="alert-text"><strong>3 follow-ups atrasados</strong> — Carlos, Priscila e Rafael estão aguardando retorno há mais de 48h</div></div>
+          <div class="alert-item yellow"><div class="alert-dot" style="background:var(--yl)"></div><div class="alert-text"><strong>Domínio vencendo</strong> — Padaria Arte Sabor vence em 12 dias. Verificar renovação.</div></div>
+          <div class="alert-item green"><div class="alert-dot" style="background:var(--g)"></div><div class="alert-text"><strong>2 propostas enviadas</strong> aguardando resposta — MedCenter e Auto Gomes enviadas há 3 dias</div></div>
+        </div>
+      </div>
+
+      <!-- CONVERSAS -->
+      <div id="view-conversas" class="view">
+        <div class="conv-layout">
+          <div class="conv-sidebar">
+            <div class="conv-search"><input placeholder="Buscar conversa..."></div>
+            <div class="conv-list">
+              <div class="conv-item active" onclick="selectConv(this,'Lucas Almeida','MedCenter Clínica','(11) 98765-4321','Respondeu')">
+                <div class="conv-avatar" style="background:#16a34a">LA</div>
+                <div class="conv-info">
+                  <div class="conv-name">Lucas Almeida</div>
+                  <div class="conv-company">MedCenter Clínica</div>
+                  <div class="conv-preview">Vi a proposta, gostei muito!</div>
+                </div>
+                <div class="conv-meta"><div class="conv-time">14:32</div><div class="conv-badge">2</div><div class="conv-status s-proposal">Proposta</div></div>
+              </div>
+              <div class="conv-item" onclick="selectConv(this,'Fernanda Santos','Academia Flex','(21) 99871-5432','Novo Lead')">
+                <div class="conv-avatar" style="background:#3b82f6">FS</div>
+                <div class="conv-info">
+                  <div class="conv-name">Fernanda Santos</div>
+                  <div class="conv-company">Academia Flex</div>
+                  <div class="conv-preview">Olá, quero um site para minha academia</div>
+                </div>
+                <div class="conv-meta"><div class="conv-time">13:45</div><div class="conv-badge">1</div><div class="conv-status s-new">Novo</div></div>
+              </div>
+              <div class="conv-item" onclick="selectConv(this,'Marcos Souza','Auto Gomes','(11) 97654-3210','Follow-up')">
+                <div class="conv-avatar" style="background:#f59e0b">MS</div>
+                <div class="conv-info">
+                  <div class="conv-name">Marcos Souza</div>
+                  <div class="conv-company">Auto Gomes</div>
+                  <div class="conv-preview">Você: Oi Marcos, tudo bem? Conseguiu...</div>
+                </div>
+                <div class="conv-meta"><div class="conv-time">10:20</div><div class="conv-status s-hot" style="background:#ffedd5;color:#9a3412">7 dias</div></div>
+              </div>
+              <div class="conv-item" onclick="selectConv(this,'Carla Mendes','Clínica Bella','(31) 98854-1230','Fechado')">
+                <div class="conv-avatar" style="background:#8b5cf6">CM</div>
+                <div class="conv-info">
+                  <div class="conv-name">Carla Mendes</div>
+                  <div class="conv-company">Clínica Bella Pele</div>
+                  <div class="conv-preview">Você: O site está no ar! 🎉</div>
+                </div>
+                <div class="conv-meta"><div class="conv-time">Ontem</div><div class="conv-status s-closed">Fechado</div></div>
+              </div>
+              <div class="conv-item" onclick="selectConv(this,'Roberto Lima','Padaria Arte','(85) 99123-4567','Em conversa')">
+                <div class="conv-avatar" style="background:#ec4899">RL</div>
+                <div class="conv-info">
+                  <div class="conv-name">Roberto Lima</div>
+                  <div class="conv-company">Padaria Arte Sabor</div>
+                  <div class="conv-preview">Quanto fica o site completo?</div>
+                </div>
+                <div class="conv-meta"><div class="conv-time">Ontem</div><div class="conv-status s-new" style="background:#fce7f3;color:#9d174d">Ativo</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="conv-main" id="conv-main">
+            <div class="conv-topbar">
+              <div class="conv-avatar" style="background:#16a34a;width:36px;height:36px;font-size:13px">LA</div>
+              <div class="conv-topbar-info">
+                <div class="conv-topbar-name" id="conv-name-top">Lucas Almeida</div>
+                <div class="conv-topbar-sub" id="conv-sub-top">MedCenter Clínica · (11) 98765-4321</div>
+              </div>
+              <span class="no-resp" id="conv-noResp">2 dias sem resposta</span>
+              <div class="conv-actions">
+                <div class="icon-btn" title="Perfil do lead" onclick="showToast('Abrindo ficha do lead...')">👤</div>
+                <div class="icon-btn" title="Mudar status" onclick="showToast('Status alterado para Negociando')">🏷️</div>
+                <div class="icon-btn" title="Agendar follow-up" onclick="showToast('Follow-up agendado para amanhã 9h')">📅</div>
+                <div class="icon-btn" title="Anotação interna" onclick="showToast('Anotação salva')">📝</div>
+              </div>
+            </div>
+            <div class="messages" id="messages-area">
+              <div class="msg recv"><div class="msg-bubble">Boa tarde! Vi que vocês fazem sites profissionais. Tenho uma clínica médica e precisava de um site.</div><div class="msg-time">13/04 · 14:22</div></div>
+              <div class="msg sent"><div class="msg-bubble">Olá Lucas! Que ótimo, adoraria conversar sobre isso. Posso te fazer algumas perguntas rápidas para entender o que você precisa?</div><div class="msg-time">14:28 ✓✓</div></div>
+              <div class="msg recv"><div class="msg-bubble">Claro! A clínica se chama MedCenter, somos de SP. Queremos algo moderno, com agendamento online se possível.</div><div class="msg-time">14:30</div></div>
+              <div class="msg sent"><div class="msg-bubble">Perfeito! Temos pacotes completos com sistema de agendamento. Vou te enviar uma proposta personalizada hoje ainda. Qual e-mail é melhor?</div><div class="msg-time">14:45 ✓✓</div></div>
+              <div class="msg recv"><div class="msg-bubble">Vi a proposta, gostei muito! Quanto fica com agendamento online incluído?</div><div class="msg-time">Hoje · 14:32</div></div>
+            </div>
+            <div class="msg-input-area">
+              <div class="quick-btns">
+                <div class="quick-btn" onclick="insertMsg('Olá {nome}, tudo bem? Queria saber se teve chance de ver nossa proposta.')">Msg. Pronta</div>
+                <div class="quick-btn" onclick="insertMsg('Com agendamento online o investimento fica R$ 1.490 no plano completo.')">Resp. Preço</div>
+                <div class="quick-btn" onclick="insertMsg('Posso te ligar em 10 minutos para tirar dúvidas?')">Solicitar Ligação</div>
+                <div class="quick-btn" onclick="showToast('Abrindo biblioteca de mensagens...')">+ Mensagens</div>
+              </div>
+              <div class="msg-row">
+                <textarea class="msg-input" id="msg-input" rows="2" placeholder="Digite sua mensagem..."></textarea>
+                <button class="send-btn" onclick="sendMessage()">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M14 8L2 14l2.5-6L2 2l12 6z" fill="white"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CRM KANBAN -->
+      <div id="view-crm" class="view">
+        <div class="kanban">
+          <div class="kanban-col">
+            <div class="col-header"><span class="col-name">Novo Lead</span><span class="col-count">8</span></div>
+            <div class="col-body">
+              <div class="lead-card" onclick="showToast('Abrindo ficha: Fernanda Santos')">
+                <div class="lead-card-name">Fernanda Santos</div>
+                <div class="lead-card-company">Academia Flex · Rio de Janeiro</div>
+                <div class="lead-card-tags"><span class="tag tag-nicho">Academia</span><span class="tag tag-city">RJ</span></div>
+                <div class="lead-card-phone">(21) 99871-5432</div>
+                <div class="lead-card-meta"><span class="lead-value">R$ 890</span><span class="no-resp-tag nr-1">1 dia</span></div>
+              </div>
+              <div class="lead-card" onclick="showToast('Abrindo ficha: Bruno Araújo')">
+                <div class="lead-card-name">Bruno Araújo</div>
+                <div class="lead-card-company">Restaurante Bom Sabor</div>
+                <div class="lead-card-tags"><span class="tag tag-nicho">Alimentação</span><span class="tag tag-city">BH</span></div>
+                <div class="lead-card-meta"><span class="lead-value">R$ 790</span><span class="no-resp-tag nr-1">hoje</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="col-header"><span class="col-name">Em Conversa</span><span class="col-count">5</span></div>
+            <div class="col-body">
+              <div class="lead-card" onclick="showToast('Abrindo ficha: Roberto Lima')">
+                <div class="lead-card-name">Roberto Lima</div>
+                <div class="lead-card-company">Padaria Arte Sabor</div>
+                <div class="lead-card-tags"><span class="tag tag-nicho">Alimentação</span><span class="tag tag-city">CE</span></div>
+                <div class="lead-card-meta"><span class="lead-value">R$ 990</span><span class="no-resp-tag nr-3">3 dias</span></div>
+              </div>
+              <div class="lead-card" onclick="showToast('Abrindo ficha: Priscila Rocha')">
+                <div class="lead-card-name">Priscila Rocha</div>
+                <div class="lead-card-company">Studio Priscila Hair</div>
+                <div class="lead-card-tags"><span class="tag tag-nicho">Beleza</span><span class="tag tag-city">SP</span></div>
+                <div class="lead-card-meta"><span class="lead-value">R$ 690</span><span class="no-resp-tag nr-3">2 dias</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="col-header"><span class="col-name">Proposta Enviada</span><span class="col-count">4</span></div>
+            <div class="col-body">
+              <div class="lead-card" onclick="showToast('Abrindo ficha: Lucas Almeida')">
+                <div class="lead-card-name">Lucas Almeida</div>
+                <div class="lead-card-company">MedCenter Clínica · SP</div>
+                <div class="lead-card-tags"><span class="tag tag-nicho">Saúde</span><span class="tag tag-city">SP</span></div>
+                <div class="lead-card-meta"><span class="lead-value">R$ 1.490</span><span class="no-resp-tag nr-3">2 dias</span></div>
+              </div>
+              <div class="lead-card" onclick="showToast('Abrindo ficha: Auto Gomes')">
+                <div class="lead-card-name">Marcos Souza</div>
+                <div class="lead-card-company">Auto Gomes</div>
+                <div class="lead-card-tags"><span class="tag tag-nicho">Automóvel</span><span class="tag tag-city">SP</span></div>
+                <div class="lead-card-meta"><span class="lead-value">R$ 1.290</span><span class="no-resp-tag nr-7">7 dias</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="col-header"><span class="col-name">Follow-up</span><span class="col-count">3</span></div>
+            <div class="col-body">
+              <div class="lead-card" onclick="showToast('Abrindo ficha: Carlos Neto')">
+                <div class="lead-card-name">Carlos Neto</div>
+                <div class="lead-card-company">Advocacia Neto</div>
+                <div class="lead-card-tags"><span class="tag tag-nicho">Jurídico</span><span class="tag tag-city">RJ</span></div>
+                <div class="lead-card-meta"><span class="lead-value">R$ 1.890</span><span class="no-resp-tag nr-7">9 dias</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="col-header" style="background:#15803d"><span class="col-name">Fechado ✓</span><span class="col-count">6</span></div>
+            <div class="col-body">
+              <div class="lead-card" onclick="showToast('Abrindo ficha: Carla Mendes')">
+                <div class="lead-card-name">Carla Mendes</div>
+                <div class="lead-card-company">Clínica Bella Pele</div>
+                <div class="lead-card-tags"><span class="tag" style="background:var(--g3);color:#166534">Fechado</span></div>
+                <div class="lead-card-meta"><span class="lead-value">R$ 1.490</span><span style="font-size:11px;color:var(--gr2)">08 Abr</span></div>
+              </div>
+              <div class="lead-card" onclick="showToast('Abrindo ficha: Ana Freitas')">
+                <div class="lead-card-name">Ana Freitas</div>
+                <div class="lead-card-company">Espaço Yoga Namaste</div>
+                <div class="lead-card-tags"><span class="tag" style="background:var(--g3);color:#166534">Fechado</span></div>
+                <div class="lead-card-meta"><span class="lead-value">R$ 890</span><span style="font-size:11px;color:var(--gr2)">01 Abr</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="col-header" style="background:#475569"><span class="col-name">Sem Resposta</span><span class="col-count">5</span></div>
+            <div class="col-body">
+              <div class="lead-card" onclick="showToast('Abrindo ficha: Felipe Durão')">
+                <div class="lead-card-name">Felipe Durão</div>
+                <div class="lead-card-company">Ótica Durão</div>
+                <div class="lead-card-tags"><span class="tag tag-nicho">Varejo</span></div>
+                <div class="lead-card-meta"><span class="lead-value">R$ 790</span><span class="no-resp-tag nr-14">14 dias</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOLLOW-UP -->
+      <div id="view-followup" class="view">
+        <div class="followup-grid">
+          <div class="fu-col">
+            <div class="fu-col-header today"><span>Hoje</span><span class="nav-badge" style="background:var(--g)">4</span></div>
+            <div class="fu-item"><div class="fu-name">Lucas Almeida</div><div class="fu-desc">Confirmar interesse após proposta enviada</div><div class="fu-time">🕙 09:00 <span class="fu-priority p-alta" style="margin-left:auto">Alta</span></div></div>
+            <div class="fu-item"><div class="fu-name">Roberto Lima</div><div class="fu-desc">Follow-up proposta padaria</div><div class="fu-time">🕑 14:00 <span class="fu-priority p-media" style="margin-left:auto">Média</span></div></div>
+            <div class="fu-item"><div class="fu-name">Fernanda Santos</div><div class="fu-desc">Primeiro retorno após contato inicial</div><div class="fu-time">🕔 16:00 <span class="fu-priority p-baixa" style="margin-left:auto">Normal</span></div></div>
+          </div>
+          <div class="fu-col">
+            <div class="fu-col-header late"><span>Atrasados</span><span class="nav-badge" style="background:var(--rd)">3</span></div>
+            <div class="fu-item"><div class="fu-name">Marcos Souza</div><div class="fu-desc">Proposta enviada, sem retorno há 7 dias</div><div class="fu-time">⚠ Atrasado 5 dias <span class="fu-priority p-alta" style="margin-left:auto">Urgente</span></div></div>
+            <div class="fu-item"><div class="fu-name">Carlos Neto</div><div class="fu-desc">Lead quente que sumiu após reunião</div><div class="fu-time">⚠ Atrasado 2 dias <span class="fu-priority p-alta" style="margin-left:auto">Alta</span></div></div>
+            <div class="fu-item"><div class="fu-name">Priscila Rocha</div><div class="fu-desc">Aguardando retorno do orçamento</div><div class="fu-time">⚠ Atrasado 1 dia <span class="fu-priority p-media" style="margin-left:auto">Média</span></div></div>
+          </div>
+          <div class="fu-col">
+            <div class="fu-col-header upcoming"><span>Próximos dias</span><span class="nav-badge" style="background:var(--bl)">5</span></div>
+            <div class="fu-item"><div class="fu-name">Bruno Araújo</div><div class="fu-desc">Enviar proposta de site para restaurante</div><div class="fu-time">📅 Amanhã, 10:00</div></div>
+            <div class="fu-item"><div class="fu-name">Ana Freitas</div><div class="fu-desc">Checar entrega do site Yoga</div><div class="fu-time">📅 10 Abr, 14:00</div></div>
+            <div class="fu-item"><div class="fu-name">Felipe Durão</div><div class="fu-desc">Última tentativa de contato</div><div class="fu-time">📅 11 Abr, 09:00</div></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;text-align:right">
+          <button class="btn btn-green" onclick="showToast('Follow-up criado com sucesso!')">+ Novo Follow-up</button>
+        </div>
+      </div>
+
+      <!-- CLIENTES -->
+      <div id="view-clientes" class="view">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <div>
+            <div class="section-title">18 clientes ativos</div>
+            <div style="font-size:12px;color:var(--gr);margin-top:2px">R$ 5.420/mês em mensalidades</div>
+          </div>
+          <button class="btn btn-green" onclick="showToast('Novo cliente cadastrado')">+ Cadastrar Cliente</button>
+        </div>
+        <div class="clients-table">
+          <table>
+            <thead>
+              <tr><th>Cliente</th><th>Nicho</th><th>Serviço</th><th>Mensalidade</th><th>Etapa</th><th>Domínio</th><th>Ações</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><div class="client-name-cell">Carla Mendes</div><div style="font-size:11px;color:var(--gr)">Clínica Bella Pele · SP</div></td><td style="font-size:12px">Saúde</td><td style="font-size:12px">Site + SEO</td><td><div class="mensal">R$ 290/mês</div></td><td><span class="stage-badge st-delivered">Entregue</span></td><td><span class="domain-alert">Vence em 45d</span></td><td><div class="icon-btn" onclick="showToast('Abrindo pós-venda: Carla Mendes')">→</div></td></tr>
+              <tr><td><div class="client-name-cell">Ana Freitas</div><div style="font-size:11px;color:var(--gr)">Espaço Yoga Namaste · MG</div></td><td style="font-size:12px">Bem-estar</td><td style="font-size:12px">Site Landing</td><td><div class="mensal">R$ 190/mês</div></td><td><span class="stage-badge st-active">Ativo</span></td><td style="font-size:11px;color:var(--gr2)">OK</td><td><div class="icon-btn" onclick="showToast('Abrindo pós-venda: Ana Freitas')">→</div></td></tr>
+              <tr><td><div class="client-name-cell">Rodrigo Pinheiro</div><div style="font-size:11px;color:var(--gr)">RC Construções · PR</div></td><td style="font-size:12px">Construção</td><td style="font-size:12px">Site Institucional</td><td><div class="mensal">R$ 250/mês</div></td><td><span class="stage-badge st-dev">Em Dev.</span></td><td style="font-size:11px;color:var(--gr2)">OK</td><td><div class="icon-btn" onclick="showToast('Abrindo pós-venda: Rodrigo')">→</div></td></tr>
+              <tr><td><div class="client-name-cell">Juliana Costa</div><div style="font-size:11px;color:var(--gr)">JC Advocacia · RJ</div></td><td style="font-size:12px">Jurídico</td><td style="font-size:12px">Site + Blog</td><td><div class="mensal">R$ 390/mês</div></td><td><span class="stage-badge st-waiting">Aguard. Aprv.</span></td><td style="font-size:11px;color:var(--gr2)">OK</td><td><div class="icon-btn" onclick="showToast('Abrindo pós-venda: Juliana')">→</div></td></tr>
+              <tr><td><div class="client-name-cell">Pedro Gama</div><div style="font-size:11px;color:var(--gr)">Gama Imóveis · GO</div></td><td style="font-size:12px">Imóveis</td><td style="font-size:12px">Site + Integração</td><td><div class="mensal">R$ 490/mês</div></td><td><span class="stage-badge st-support">Suporte</span></td><td><span class="domain-alert" style="background:#fee2e2;color:#991b1b">Vence em 12d</span></td><td><div class="icon-btn" onclick="showToast('Abrindo pós-venda: Pedro Gama')">→</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- POS-VENDA -->
+      <div id="view-posvenda" class="view">
+        <div class="posvenda-grid">
+          <div class="pv-card">
+            <div class="pv-header"><div><div class="pv-name">Rodrigo Pinheiro</div><div class="pv-company">RC Construções · Curitiba</div></div><span class="stage-badge st-dev">Em Desenvolvimento</span></div>
+            <div class="pv-body">
+              <div style="font-size:11px;color:var(--gr);margin-bottom:6px">Progresso do projeto</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+              <div style="font-size:11px;color:var(--gr);text-align:right;margin-bottom:12px">60% concluído</div>
+              <div class="checklist">
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Pagamento confirmado</div></div>
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Briefing recebido</div></div>
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Domínio registrado</div></div>
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Hospedagem configurada</div></div>
+                <div class="check-item"><div class="check-icon warn">⏳</div><div class="check-label">Site em desenvolvimento</div></div>
+                <div class="check-item"><div class="check-icon pending">○</div><div class="check-label">Aguardando aprovação</div></div>
+                <div class="check-item"><div class="check-icon pending">○</div><div class="check-label">Site entregue</div></div>
+                <div class="check-item"><div class="check-icon pending">○</div><div class="check-label">Mensalidade ativa</div></div>
+              </div>
+            </div>
+            <div class="pv-footer"><div class="pv-value">R$ 1.490 · R$ 250/mês</div><div class="pv-date">Fechado 01/04/2026</div></div>
+          </div>
+          <div class="pv-card">
+            <div class="pv-header"><div><div class="pv-name">Carla Mendes</div><div class="pv-company">Clínica Bella Pele · São Paulo</div></div><span class="stage-badge st-delivered">Site Entregue</span></div>
+            <div class="pv-body">
+              <div style="font-size:11px;color:var(--gr);margin-bottom:6px">Progresso do projeto</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:90%"></div></div>
+              <div style="font-size:11px;color:var(--gr);text-align:right;margin-bottom:12px">90% concluído</div>
+              <div class="checklist">
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Pagamento confirmado</div></div>
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Briefing recebido</div></div>
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Domínio registrado</div></div>
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Hospedagem configurada</div></div>
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Site em desenvolvimento</div></div>
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Aprovado pelo cliente</div></div>
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Site entregue</div></div>
+                <div class="check-item"><div class="check-icon warn">⏳</div><div class="check-label">Mensalidade: ativa · R$ 290/mês</div></div>
+              </div>
+            </div>
+            <div class="pv-footer"><div class="pv-value">R$ 1.490 · R$ 290/mês</div><div class="pv-date">Domínio: vence 22/05/2026</div></div>
+          </div>
+          <div class="pv-card">
+            <div class="pv-header"><div><div class="pv-name">Juliana Costa</div><div class="pv-company">JC Advocacia · Rio de Janeiro</div></div><span class="stage-badge st-waiting">Aguard. Aprovação</span></div>
+            <div class="pv-body">
+              <div style="font-size:11px;color:var(--gr);margin-bottom:6px">Progresso do projeto</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+              <div style="font-size:11px;color:var(--gr);text-align:right;margin-bottom:12px">75% concluído</div>
+              <div class="checklist">
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Pagamento confirmado</div></div>
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Briefing recebido</div></div>
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Domínio registrado</div></div>
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Hospedagem configurada</div></div>
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Site em desenvolvimento</div></div>
+                <div class="check-item"><div class="check-icon warn">⏳</div><div class="check-label">Aguardando aprovação do cliente</div></div>
+                <div class="check-item"><div class="check-icon pending">○</div><div class="check-label">Entrega final</div></div>
+              </div>
+            </div>
+            <div class="pv-footer"><div class="pv-value">R$ 1.890 · R$ 390/mês</div><div class="pv-date">Fechado 28/03/2026</div></div>
+          </div>
+          <div class="pv-card">
+            <div class="pv-header"><div><div class="pv-name">Pedro Gama</div><div class="pv-company">Gama Imóveis · Goiânia</div></div><span class="stage-badge st-support">Suporte Ativo</span></div>
+            <div class="pv-body">
+              <div style="font-size:12px;font-weight:600;color:var(--rd);background:#fef2f2;padding:8px 10px;border-radius:var(--r);margin-bottom:10px">⚠ Domínio vence em 12 dias! Contatar cliente.</div>
+              <div class="checklist">
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Todas as etapas concluídas</div></div>
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Site entregue e aprovado</div></div>
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Mensalidade ativa</div></div>
+                <div class="check-item"><div class="check-icon warn">⚠</div><div class="check-label" style="color:var(--rd)">Renovar domínio — vence 20/04/2026</div></div>
+                <div class="check-item"><div class="check-icon done">✓</div><div class="check-label done">Suporte mensal incluído</div></div>
+              </div>
+            </div>
+            <div class="pv-footer"><div class="pv-value">R$ 2.290 · R$ 490/mês</div><div class="pv-date">Cliente desde 10/01/2026</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENSAGENS PRONTAS -->
+      <div id="view-mensagens" class="view">
+        <div class="msg-template-grid">
+          <div class="msg-cats">
+            <div style="font-size:11px;font-weight:600;color:var(--gr);padding:8px 12px;text-transform:uppercase;letter-spacing:.5px">Categorias</div>
+            <div class="msg-cat-item active">Todos</div>
+            <div class="msg-cat-item">Primeiro contato</div>
+            <div class="msg-cat-item">Retorno orçamento</div>
+            <div class="msg-cat-item">Follow-up</div>
+            <div class="msg-cat-item">Fechamento</div>
+            <div class="msg-cat-item">Pós-venda</div>
+            <div class="msg-cat-item">Cobrança</div>
+            <div class="msg-cat-item">Renovação domínio</div>
+            <div class="msg-cat-item">Suporte</div>
+          </div>
+          <div class="msg-list">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <div style="font-size:13px;color:var(--gr)">8 mensagens</div>
+              <button class="btn btn-green" onclick="showToast('Nova mensagem criada!')">+ Nova Mensagem</button>
+            </div>
+            <div class="msg-tpl">
+              <div class="msg-tpl-title"><span class="star">★</span> Primeiro contato — Lead novo</div>
+              <div class="vars"><span class="var-chip">{nome}</span><span class="var-chip">{empresa}</span><span class="var-chip">{cidade}</span></div>
+              <div class="msg-tpl-text">Olá {nome}! Vi que você tem interesse em ter um site profissional para a {empresa} em {cidade}. Posso te apresentar nossas soluções? Trabalho com sites modernos e completos 🚀</div>
+              <div class="msg-tpl-actions"><button class="tpl-btn use" onclick="showToast('Mensagem inserida na conversa ✓')">Usar agora</button><button class="tpl-btn" onclick="showToast('Editando...')">Editar</button><button class="tpl-btn" onclick="showToast('Duplicada!')">Duplicar</button></div>
+            </div>
+            <div class="msg-tpl">
+              <div class="msg-tpl-title">Follow-up sem resposta</div>
+              <div class="vars"><span class="var-chip">{nome}</span><span class="var-chip">{dias_sem_resposta}</span></div>
+              <div class="msg-tpl-text">Oi {nome}, tudo bem? Mando um oi porque já faz {dias_sem_resposta} dias desde nossa última conversa. Caso tenha surgido alguma dúvida ou queira revisar nossa proposta, estou aqui! 😊</div>
+              <div class="msg-tpl-actions"><button class="tpl-btn use" onclick="showToast('Mensagem inserida na conversa ✓')">Usar agora</button><button class="tpl-btn" onclick="showToast('Editando...')">Editar</button><button class="tpl-btn" onclick="showToast('Duplicada!')">Duplicar</button></div>
+            </div>
+            <div class="msg-tpl">
+              <div class="msg-tpl-title">Fechamento — cobrança de decisão</div>
+              <div class="vars"><span class="var-chip">{nome}</span><span class="var-chip">{valor}</span></div>
+              <div class="msg-tpl-text">Olá {nome}! Só passando para confirmar se conseguiu tomar uma decisão sobre o projeto. A proposta de R$ {valor} ainda está válida. Tem alguma dúvida que posso tirar agora?</div>
+              <div class="msg-tpl-actions"><button class="tpl-btn use" onclick="showToast('Mensagem inserida na conversa ✓')">Usar agora</button><button class="tpl-btn" onclick="showToast('Editando...')">Editar</button><button class="tpl-btn" onclick="showToast('Duplicada!')">Duplicar</button></div>
+            </div>
+            <div class="msg-tpl">
+              <div class="msg-tpl-title">Renovação de domínio</div>
+              <div class="vars"><span class="var-chip">{nome}</span><span class="var-chip">{empresa}</span></div>
+              <div class="msg-tpl-text">Oi {nome}! Passando para avisar que o domínio da {empresa} está próximo do vencimento. Vou renovar automaticamente para garantir que o site não fique fora do ar. Qualquer dúvida, só avisar! ✅</div>
+              <div class="msg-tpl-actions"><button class="tpl-btn use" onclick="showToast('Mensagem inserida na conversa ✓')">Usar agora</button><button class="tpl-btn" onclick="showToast('Editando...')">Editar</button><button class="tpl-btn" onclick="showToast('Duplicada!')">Duplicar</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RELATÓRIOS -->
+      <div id="view-relatorios" class="view">
+        <div class="kpi-grid" style="margin-bottom:20px">
+          <div class="kpi-card"><div class="kpi-label">Leads este mês</div><div class="kpi-value">22</div><div class="kpi-delta up">↑ +37% vs março</div></div>
+          <div class="kpi-card accent"><div class="kpi-label">Receita Fechada</div><div class="kpi-value">R$ 8.400</div><div class="kpi-delta">Abril/2026</div></div>
+          <div class="kpi-card"><div class="kpi-label">Ticket Médio</div><div class="kpi-value">R$ 1.400</div><div class="kpi-delta up">↑ +R$200 vs mês ant.</div></div>
+          <div class="kpi-card"><div class="kpi-label">Mensalidades Ativas</div><div class="kpi-value">R$ 5.420</div><div class="kpi-delta up">18 contratos</div></div>
+        </div>
+        <div class="dash-grid">
+          <div class="card"><div class="card-header"><div class="card-title">Leads por Nicho</div></div><div class="card-body">
+            <div class="funnel-bar"><div class="funnel-label">Saúde/Clínicas</div><div class="funnel-track"><div class="funnel-fill" style="width:80%;background:#8b5cf6"></div></div><div class="funnel-count">9</div></div>
+            <div class="funnel-bar"><div class="funnel-label">Alimentação</div><div class="funnel-track"><div class="funnel-fill" style="width:55%"></div></div><div class="funnel-count">6</div></div>
+            <div class="funnel-bar"><div class="funnel-label">Beleza/Estética</div><div class="funnel-track"><div class="funnel-fill" style="width:45%;background:#ec4899"></div></div><div class="funnel-count">5</div></div>
+            <div class="funnel-bar"><div class="funnel-label">Jurídico</div><div class="funnel-track"><div class="funnel-fill" style="width:27%;background:#3b82f6"></div></div><div class="funnel-count">3</div></div>
+            <div class="funnel-bar"><div class="funnel-label">Outros</div><div class="funnel-track"><div class="funnel-fill" style="width:36%;background:var(--gr2)"></div></div><div class="funnel-count">4</div></div>
+          </div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Resultados Mensais</div></div><div class="card-body">
+            <div class="funnel-bar"><div class="funnel-label">Jan</div><div class="funnel-track"><div class="funnel-fill" style="width:45%"></div></div><div class="funnel-count">R$ 4.890</div></div>
+            <div class="funnel-bar"><div class="funnel-label">Fev</div><div class="funnel-track"><div class="funnel-fill" style="width:55%"></div></div><div class="funnel-count">R$ 5.900</div></div>
+            <div class="funnel-bar"><div class="funnel-label">Mar</div><div class="funnel-track"><div class="funnel-fill" style="width:65%"></div></div><div class="funnel-count">R$ 7.200</div></div>
+            <div class="funnel-bar"><div class="funnel-label">Abr</div><div class="funnel-track"><div class="funnel-fill" style="width:78%"></div></div><div class="funnel-count">R$ 8.400</div></div>
+          </div></div>
+        </div>
+      </div>
+
+      <!-- CONFIGURAÇÕES -->
+      <div id="view-configuracoes" class="view">
+        <div class="dash-grid">
+          <div class="card"><div class="card-header"><div class="card-title">WhatsApp Conectado</div></div><div class="card-body">
+            <div class="alert-item green" style="margin-bottom:12px"><div class="alert-dot" style="background:var(--g)"></div><div class="alert-text">● Número ativo: (11) 98765-0000 — Conectado</div></div>
+            <div style="font-size:12px;color:var(--gr);margin-bottom:10px">Estrutura preparada para múltiplos números no futuro</div>
+            <button class="btn" onclick="showToast('Reconectando WhatsApp...')">Gerenciar conexão</button>
+            <button class="btn" style="margin-left:8px;opacity:.5" disabled>+ Adicionar número (em breve)</button>
+          </div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Perfil do Usuário</div></div><div class="card-body">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+              <div class="avatar" style="width:48px;height:48px;font-size:18px">R</div>
+              <div><div style="font-size:15px;font-weight:600">Rafael Costa</div><div style="font-size:12px;color:var(--gr)">admin@zencrm.com.br</div></div>
+            </div>
+            <button class="btn" onclick="showToast('Dados atualizados!')">Editar perfil</button>
+          </div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Colunas do CRM</div></div><div class="card-body">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
+              <span class="tag tag-nicho" style="padding:4px 10px">Novo Lead</span>
+              <span class="tag tag-nicho">Em Conversa</span>
+              <span class="tag tag-nicho">Proposta Env.</span>
+              <span class="tag tag-nicho">Follow-up</span>
+              <span class="tag tag-nicho">Fechado</span>
+              <span class="tag tag-city">+ Adicionar</span>
+            </div>
+            <button class="btn" onclick="showToast('Editando colunas do CRM...')">Personalizar colunas</button>
+          </div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Tags Personalizadas</div></div><div class="card-body">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
+              <span class="tag tag-nicho">VIP</span><span class="tag tag-nicho">Urgente</span><span class="tag tag-city">Indicação</span><span class="tag tag-city">Google Ads</span><span class="tag tag-city">Orgânico</span>
+            </div>
+            <button class="btn" onclick="showToast('Nova tag criada!')">+ Nova Tag</button>
+          </div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="toast-dot"></div><span id="toast-msg">Salvo com sucesso!</span></div>
+
+<script>
+function enterApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'flex';
+}
+const titles = {
+  dashboard: ['Dashboard','Visão geral comercial • Quarta, 08 Abr 2026'],
+  conversas: ['Conversas WhatsApp','5 mensagens não lidas'],
+  crm: ['CRM / Funil de Leads','Kanban comercial — arraste para mover'],
+  followup: ['Central de Follow-ups','3 atrasados · 4 para hoje'],
+  clientes: ['Clientes Ativos','18 contratos · Pós-venda'],
+  posvenda: ['Gestão de Pós-venda','Acompanhamento de projetos e mensalidades'],
+  mensagens: ['Mensagens Prontas','Biblioteca de templates editáveis'],
+  relatorios: ['Relatórios','Métricas comerciais e desempenho'],
+  configuracoes: ['Configurações','Sistema e integrações'],
+};
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const v = document.getElementById('view-'+id);
+  if (v) v.classList.add('active');
+  const navItems = document.querySelectorAll('.nav-item');
+  const map = ['dashboard','conversas','crm','followup','clientes','posvenda','mensagens','relatorios','configuracoes'];
+  const idx = map.indexOf(id);
+  if (idx >= 0) navItems[idx].classList.add('active');
+  const t = titles[id] || [id, ''];
+  document.getElementById('page-title').textContent = t[0];
+  document.getElementById('page-sub').textContent = t[1];
+}
+function selectConv(el, name, company, phone, status) {
+  document.querySelectorAll('.conv-item').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('conv-name-top').textContent = name;
+  document.getElementById('conv-sub-top').textContent = company + ' · ' + phone;
+}
+function sendMessage() {
+  const inp = document.getElementById('msg-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  const area = document.getElementById('messages-area');
+  const d = document.createElement('div');
+  d.className = 'msg sent';
+  d.innerHTML = '<div class="msg-bubble">'+text+'</div><div class="msg-time">agora ✓</div>';
+  area.appendChild(d);
+  area.scrollTop = area.scrollHeight;
+  inp.value = '';
+  showToast('Mensagem enviada ✓');
+}
+function insertMsg(text) {
+  document.getElementById('msg-input').value = text;
+  document.getElementById('msg-input').focus();
+}
+let toastT;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2500);
+}
+document.getElementById('msg-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+</script>
